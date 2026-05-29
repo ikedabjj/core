@@ -1,0 +1,908 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, maximum-scale=5.0">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Treino">
+<meta name="theme-color" content="#0d0d0f">
+<meta name="format-detection" content="telephone=no">
+<title>Plano de Treino</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=JetBrains+Mono:wght@400;500;700&family=Manrope:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#0d0d0f;
+    --surface:#15151a;
+    --surface-2:#1c1c22;
+    --border:#26262d;
+    --text:#f2f2f0;
+    --text-dim:#a8a8a0;
+    --text-muted:#787872;
+    --accent:#d4ff3a;
+    --accent-2:#ff5b3a;
+    --safe-top:env(safe-area-inset-top,0px);
+    --safe-bot:env(safe-area-inset-bottom,0px);
+    --safe-left:env(safe-area-inset-left,0px);
+    --safe-right:env(safe-area-inset-right,0px);
+  }
+  *{margin:0;padding:0;box-sizing:border-box;
+    -webkit-tap-highlight-color:rgba(212,255,58,0.15);
+  }
+  html{
+    scroll-behavior:smooth;
+    -webkit-text-size-adjust:100%;
+  }
+  body{
+    background:var(--bg);
+    color:var(--text);
+    font-family:'Manrope',-apple-system,sans-serif;
+    font-weight:400;
+    line-height:1.5;
+    -webkit-font-smoothing:antialiased;
+    overflow-x:hidden;
+    padding-left:var(--safe-left);
+    padding-right:var(--safe-right);
+    padding-bottom:var(--safe-bot);
+    overscroll-behavior-y:none;
+  }
+  body::before{
+    content:'';
+    position:fixed;
+    inset:0;
+    background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='3'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.4'/%3E%3C/svg%3E");
+    opacity:0.05;
+    pointer-events:none;
+    z-index:1000;
+    mix-blend-mode:overlay;
+  }
+
+  .container{
+    max-width:600px;
+    margin:0 auto;
+    padding:0 20px;
+  }
+
+  /* HERO */
+  .hero{
+    padding:calc(40px + var(--safe-top)) 0 36px;
+    position:relative;
+    border-bottom:1px solid var(--border);
+  }
+  .hero::after{
+    content:'';
+    position:absolute;
+    top:40%;
+    right:-120px;
+    width:300px;
+    height:300px;
+    background:radial-gradient(circle, rgba(212,255,58,0.15) 0%, transparent 70%);
+    pointer-events:none;
+  }
+  .hero-eyebrow{
+    font-family:'JetBrains Mono',monospace;
+    font-size:10px;
+    letter-spacing:0.25em;
+    text-transform:uppercase;
+    color:var(--accent);
+    margin-bottom:20px;
+    display:flex;
+    align-items:center;
+    gap:10px;
+  }
+  .hero-eyebrow::before{
+    content:'';
+    width:24px;
+    height:1px;
+    background:var(--accent);
+  }
+  .hero h1{
+    font-family:'Bebas Neue',sans-serif;
+    font-size:84px;
+    line-height:0.85;
+    letter-spacing:-0.02em;
+    margin-bottom:20px;
+    text-transform:uppercase;
+    position:relative;
+    z-index:1;
+  }
+  .hero h1 .accent{
+    color:var(--accent);
+    font-style:italic;
+  }
+  .hero-sub{
+    font-size:15px;
+    color:var(--text-dim);
+    font-weight:300;
+    line-height:1.55;
+    position:relative;
+    z-index:1;
+  }
+  .hero-meta{
+    display:grid;
+    grid-template-columns:repeat(3,1fr);
+    gap:16px;
+    margin-top:32px;
+    padding-top:24px;
+    border-top:1px solid var(--border);
+  }
+  .hero-meta-item{
+    font-family:'JetBrains Mono',monospace;
+    font-size:10px;
+    color:var(--text-muted);
+    letter-spacing:0.1em;
+    text-transform:uppercase;
+  }
+  .hero-meta-item strong{
+    display:block;
+    color:var(--text);
+    font-size:20px;
+    font-family:'Bebas Neue',sans-serif;
+    letter-spacing:0.04em;
+    margin-top:4px;
+    text-transform:uppercase;
+  }
+
+  /* NAV PILLS — sticky com safe area */
+  .nav-pills{
+    display:flex;
+    gap:8px;
+    padding:14px 20px;
+    margin:0 -20px;
+    border-bottom:1px solid var(--border);
+    overflow-x:auto;
+    scrollbar-width:none;
+    -webkit-overflow-scrolling:touch;
+    position:sticky;
+    top:0;
+    background:rgba(13,13,15,0.92);
+    backdrop-filter:saturate(180%) blur(20px);
+    -webkit-backdrop-filter:saturate(180%) blur(20px);
+    z-index:100;
+    padding-top:calc(14px + var(--safe-top));
+  }
+  .nav-pills::-webkit-scrollbar{display:none;}
+  .nav-pill{
+    flex-shrink:0;
+    padding:10px 16px;
+    min-height:36px;
+    display:inline-flex;
+    align-items:center;
+    border:1px solid var(--border);
+    border-radius:100px;
+    font-family:'JetBrains Mono',monospace;
+    font-size:11px;
+    letter-spacing:0.1em;
+    text-transform:uppercase;
+    color:var(--text-dim);
+    text-decoration:none;
+    white-space:nowrap;
+    background:var(--surface);
+  }
+  .nav-pill:active{
+    background:var(--accent);
+    color:var(--bg);
+    border-color:var(--accent);
+  }
+
+  /* DAY SECTIONS */
+  .day{
+    padding:48px 0;
+    border-bottom:1px solid var(--border);
+    position:relative;
+    scroll-margin-top:80px;
+  }
+  .day-header{
+    margin-bottom:32px;
+    position:relative;
+  }
+  .day-number{
+    font-family:'Bebas Neue',sans-serif;
+    font-size:140px;
+    line-height:0.8;
+    color:var(--surface-2);
+    letter-spacing:-0.04em;
+    user-select:none;
+    position:absolute;
+    top:-20px;
+    right:-10px;
+    z-index:0;
+    pointer-events:none;
+  }
+  .day-title-block{
+    position:relative;
+    z-index:1;
+  }
+  .day-focus{
+    font-family:'JetBrains Mono',monospace;
+    font-size:10px;
+    letter-spacing:0.2em;
+    text-transform:uppercase;
+    color:var(--accent);
+    margin-bottom:10px;
+  }
+  .day-name{
+    font-family:'Bebas Neue',sans-serif;
+    font-size:42px;
+    line-height:1;
+    letter-spacing:0.02em;
+    margin-bottom:14px;
+  }
+  .day-recommended{
+    font-size:13px;
+    color:var(--text-dim);
+    font-style:italic;
+    padding:12px 14px;
+    background:var(--surface);
+    border-left:3px solid var(--accent);
+    border-radius:0 6px 6px 0;
+    line-height:1.5;
+  }
+  .day-recommended strong{
+    color:var(--text);
+    font-style:normal;
+    font-weight:600;
+    margin-right:6px;
+    display:block;
+    margin-bottom:2px;
+  }
+
+  /* BLOCK */
+  .block{
+    margin-bottom:32px;
+  }
+  .block:last-child{margin-bottom:0;}
+  .block-header{
+    display:flex;
+    align-items:center;
+    gap:12px;
+    margin-bottom:16px;
+  }
+  .block-icon{
+    width:32px;
+    height:32px;
+    border-radius:8px;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    font-size:16px;
+    background:var(--surface-2);
+    border:1px solid var(--border);
+    flex-shrink:0;
+  }
+  .block-icon.mob{background:rgba(212,255,58,0.1);border-color:var(--accent);color:var(--accent);}
+  .block-icon.str{background:rgba(255,91,58,0.1);border-color:var(--accent-2);color:var(--accent-2);}
+  .block-title{
+    font-family:'Bebas Neue',sans-serif;
+    font-size:20px;
+    letter-spacing:0.08em;
+    text-transform:uppercase;
+  }
+  .block-tag{
+    margin-left:auto;
+    font-family:'JetBrains Mono',monospace;
+    font-size:10px;
+    letter-spacing:0.1em;
+    color:var(--text-muted);
+    text-transform:uppercase;
+  }
+
+  /* EXERCISES — layout vertical, tap-friendly */
+  .exercises{
+    display:flex;
+    flex-direction:column;
+    gap:1px;
+    background:var(--border);
+    border:1px solid var(--border);
+    border-radius:12px;
+    overflow:hidden;
+  }
+  .exercise{
+    display:block;
+    padding:18px;
+    background:var(--surface);
+    text-decoration:none;
+    color:var(--text);
+    position:relative;
+    min-height:44px;
+  }
+  .exercise:active{
+    background:var(--surface-2);
+  }
+  .exercise-top{
+    display:flex;
+    align-items:flex-start;
+    gap:14px;
+    margin-bottom:10px;
+  }
+  .exercise-num{
+    font-family:'Bebas Neue',sans-serif;
+    font-size:22px;
+    color:var(--text-muted);
+    line-height:1;
+    flex-shrink:0;
+    width:24px;
+    padding-top:2px;
+  }
+  .exercise-name{
+    font-size:16px;
+    font-weight:600;
+    line-height:1.3;
+    color:var(--text);
+    display:inline-flex;
+    align-items:baseline;
+    gap:8px;
+    flex-wrap:wrap;
+  }
+  .exercise:active .exercise-name{color:var(--accent);}
+  .exercise:active .exercise-num{color:var(--accent);}
+  .arrow{
+    font-size:13px;
+    opacity:0.5;
+    color:var(--accent);
+  }
+  .exercise-note{
+    font-size:12px;
+    color:var(--text-muted);
+    font-style:italic;
+    margin-left:38px;
+    margin-bottom:10px;
+    line-height:1.4;
+  }
+  .exercise-reps{
+    font-family:'JetBrains Mono',monospace;
+    font-size:13px;
+    font-weight:500;
+    color:var(--accent);
+    background:rgba(212,255,58,0.08);
+    padding:8px 12px;
+    border-radius:6px;
+    border:1px solid rgba(212,255,58,0.2);
+    display:inline-block;
+    margin-left:38px;
+  }
+  .str .exercise-reps{
+    color:#ffb84a;
+    background:rgba(255,184,74,0.08);
+    border-color:rgba(255,184,74,0.25);
+  }
+
+  /* EMPTY DAY */
+  .day.empty .empty-card{
+    padding:32px 20px;
+    text-align:center;
+    color:var(--text-dim);
+    background:var(--surface);
+    border-radius:12px;
+    border:1px dashed var(--border);
+    font-size:14px;
+    line-height:1.55;
+  }
+  .day.empty .empty-card .sym{
+    display:block;
+    font-size:28px;
+    margin-bottom:10px;
+    color:var(--accent);
+  }
+
+  /* BACK TO TOP */
+  .back-top{
+    position:fixed;
+    bottom:calc(20px + var(--safe-bot));
+    right:20px;
+    width:48px;
+    height:48px;
+    border-radius:50%;
+    background:var(--accent);
+    color:var(--bg);
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    text-decoration:none;
+    font-size:20px;
+    font-weight:700;
+    box-shadow:0 8px 24px rgba(0,0,0,0.4);
+    opacity:0;
+    pointer-events:none;
+    transition:opacity 0.3s ease;
+    z-index:99;
+  }
+  .back-top.visible{
+    opacity:1;
+    pointer-events:auto;
+  }
+
+  /* FOOTER */
+  footer{
+    padding:48px 0 60px;
+    text-align:center;
+  }
+  footer .mark{
+    font-family:'Bebas Neue',sans-serif;
+    font-size:32px;
+    letter-spacing:0.1em;
+    color:var(--text-muted);
+  }
+  footer .tag{
+    font-family:'JetBrains Mono',monospace;
+    font-size:10px;
+    letter-spacing:0.2em;
+    color:var(--text-muted);
+    text-transform:uppercase;
+    margin-top:10px;
+  }
+
+  /* iPhones pequenos (SE, Mini) */
+  @media (max-width:380px){
+    .hero h1{font-size:68px;}
+    .day-number{font-size:110px;}
+    .day-name{font-size:36px;}
+    .hero-meta{gap:10px;}
+    .hero-meta-item strong{font-size:17px;}
+  }
+</style>
+</head>
+<body>
+
+<div class="container">
+
+  <!-- HERO -->
+  <header class="hero">
+    <div class="hero-eyebrow">Programa Semanal</div>
+    <h1>Plano de<br><span class="accent">Treino</span></h1>
+    <p class="hero-sub">Mobilidade + Strong Base. Sete dias focados em estabilidade, controle motor e fundamentos para levantamentos e ginásticos.</p>
+    <div class="hero-meta">
+      <div class="hero-meta-item">Frequência<strong>5 dias</strong></div>
+      <div class="hero-meta-item">Estrutura<strong>Mob + Base</strong></div>
+      <div class="hero-meta-item">Descanso<strong>Sáb · Dom</strong></div>
+    </div>
+  </header>
+
+  <!-- NAV -->
+  <nav class="nav-pills">
+    <a href="#seg" class="nav-pill">Seg</a>
+    <a href="#ter" class="nav-pill">Ter</a>
+    <a href="#qua" class="nav-pill">Qua</a>
+    <a href="#qui" class="nav-pill">Qui</a>
+    <a href="#sex" class="nav-pill">Sex</a>
+    <a href="#sab" class="nav-pill">Sáb</a>
+    <a href="#dom" class="nav-pill">Dom</a>
+  </nav>
+
+  <!-- SEGUNDA -->
+  <section class="day" id="seg">
+    <div class="day-header">
+      <div class="day-number">01</div>
+      <div class="day-title-block">
+        <div class="day-focus">Dia 01</div>
+        <h2 class="day-name">Segunda</h2>
+        <div class="day-recommended"><strong>Anti rotação + lombar/glúteos (ext)</strong>Agachamentos, deadlift, ginásticos suspensos.</div>
+      </div>
+    </div>
+
+    <div class="block">
+      <div class="block-header">
+        <div class="block-icon mob">◐</div>
+        <div class="block-title">Mobilidade</div>
+        <div class="block-tag">2 ex</div>
+      </div>
+      <div class="exercises">
+        <a class="exercise" href="https://youtube.com/shorts/GQQeqBRZLy4?feature=share" target="_blank" rel="noopener">
+          <div class="exercise-top">
+            <div class="exercise-num">01</div>
+            <div class="exercise-name">Prone Lying Lumbar Rotations <span class="arrow">↗</span></div>
+          </div>
+          <div class="exercise-reps">2 × 8–10 / lado</div>
+        </a>
+        <a class="exercise" href="https://www.youtube.com/shorts/alEukI2KFQA" target="_blank" rel="noopener">
+          <div class="exercise-top">
+            <div class="exercise-num">02</div>
+            <div class="exercise-name">Spider Man Lunge and Rotation <span class="arrow">↗</span></div>
+          </div>
+          <div class="exercise-reps">2 × 12–15 / lado</div>
+        </a>
+      </div>
+    </div>
+
+    <div class="block str">
+      <div class="block-header">
+        <div class="block-icon str">▲</div>
+        <div class="block-title">Strong Base</div>
+        <div class="block-tag">4 ex</div>
+      </div>
+      <div class="exercises">
+        <a class="exercise" href="https://youtube.com/shorts/oD8a7fQmV-I?feature=share" target="_blank" rel="noopener">
+          <div class="exercise-top">
+            <div class="exercise-num">01</div>
+            <div class="exercise-name">MedBall Rotational Throws <span class="arrow">↗</span></div>
+          </div>
+          <div class="exercise-reps">3 × 10–12 / lado</div>
+        </a>
+        <a class="exercise" href="https://youtube.com/shorts/VBYMxg7QaAU?feature=share" target="_blank" rel="noopener">
+          <div class="exercise-top">
+            <div class="exercise-num">02</div>
+            <div class="exercise-name">Single Leg Hip Extensions w/ Abduction <span class="arrow">↗</span></div>
+          </div>
+          <div class="exercise-reps">3 × 10 / lado</div>
+        </a>
+        <a class="exercise" href="https://youtube.com/shorts/VKdxi-Ru-NI" target="_blank" rel="noopener">
+          <div class="exercise-top">
+            <div class="exercise-num">03</div>
+            <div class="exercise-name">Torture Twists <span class="arrow">↗</span></div>
+          </div>
+          <div class="exercise-note">3" hold em cada rep</div>
+          <div class="exercise-reps">3 × 6–8 / lado</div>
+        </a>
+        <a class="exercise" href="https://www.youtube.com/shorts/hRX5yc8juQM" target="_blank" rel="noopener">
+          <div class="exercise-top">
+            <div class="exercise-num">04</div>
+            <div class="exercise-name">Hamstring MedBall Curls <span class="arrow">↗</span></div>
+          </div>
+          <div class="exercise-note">10" isometria em flexão na última rep</div>
+          <div class="exercise-reps">3 × 12–15</div>
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <!-- TERÇA -->
+  <section class="day" id="ter">
+    <div class="day-header">
+      <div class="day-number">02</div>
+      <div class="day-title-block">
+        <div class="day-focus">Dia 02</div>
+        <h2 class="day-name">Terça</h2>
+        <div class="day-recommended"><strong>Anti hiper + cintura escapular</strong>Snatch, OHS, jerk, ginásticos suspensos e em parada de mão.</div>
+      </div>
+    </div>
+
+    <div class="block">
+      <div class="block-header">
+        <div class="block-icon mob">◐</div>
+        <div class="block-title">Mobilidade</div>
+        <div class="block-tag">2 ex</div>
+      </div>
+      <div class="exercises">
+        <a class="exercise" href="https://youtube.com/shorts/cTA173_zRdw?feature=share" target="_blank" rel="noopener">
+          <div class="exercise-top">
+            <div class="exercise-num">01</div>
+            <div class="exercise-name">Open Book Arm Circles <span class="arrow">↗</span></div>
+          </div>
+          <div class="exercise-reps">2 × 12–15 / lado</div>
+        </a>
+        <a class="exercise" href="https://youtube.com/shorts/KTqdGbOwrsQ?feature=share" target="_blank" rel="noopener">
+          <div class="exercise-top">
+            <div class="exercise-num">02</div>
+            <div class="exercise-name">Shoulder Swimmer <span class="arrow">↗</span></div>
+          </div>
+          <div class="exercise-reps">2 × 12 reps</div>
+        </a>
+      </div>
+    </div>
+
+    <div class="block str">
+      <div class="block-header">
+        <div class="block-icon str">▲</div>
+        <div class="block-title">Strong Base</div>
+        <div class="block-tag">4 ex</div>
+      </div>
+      <div class="exercises">
+        <a class="exercise" href="https://youtube.com/shorts/88mibPfHsvg?feature=share" target="_blank" rel="noopener">
+          <div class="exercise-top">
+            <div class="exercise-num">01</div>
+            <div class="exercise-name">Elbows to Hands Plank <span class="arrow">↗</span></div>
+          </div>
+          <div class="exercise-reps">3 × 10–14 (5–7/lado)</div>
+        </a>
+        <a class="exercise" href="https://youtube.com/shorts/tqMrBDU6XFM?feature=share" target="_blank" rel="noopener">
+          <div class="exercise-top">
+            <div class="exercise-num">02</div>
+            <div class="exercise-name">Banded Face Pulls <span class="arrow">↗</span></div>
+          </div>
+          <div class="exercise-reps">3 × 15–18 reps</div>
+        </a>
+        <a class="exercise" href="https://youtube.com/shorts/djPZ8IqfOEE" target="_blank" rel="noopener">
+          <div class="exercise-top">
+            <div class="exercise-num">03</div>
+            <div class="exercise-name">Knee Crunch <span class="arrow">↗</span></div>
+          </div>
+          <div class="exercise-reps">3 × 16–20 reps</div>
+        </a>
+        <a class="exercise" href="https://youtube.com/shorts/M0V6qqpTEQs?feature=share" target="_blank" rel="noopener">
+          <div class="exercise-top">
+            <div class="exercise-num">04</div>
+            <div class="exercise-name">Seated BB Shoulder Press <span class="arrow">↗</span></div>
+          </div>
+          <div class="exercise-reps">3 × 8 reps</div>
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <!-- QUARTA -->
+  <section class="day" id="qua">
+    <div class="day-header">
+      <div class="day-number">03</div>
+      <div class="day-title-block">
+        <div class="day-focus">Dia 03</div>
+        <h2 class="day-name">Quarta</h2>
+        <div class="day-recommended"><strong>Anti lateral + lombar/glúteos (flex)</strong>Agachamentos, deadlift, ginásticos suspensos.</div>
+      </div>
+    </div>
+
+    <div class="block">
+      <div class="block-header">
+        <div class="block-icon mob">◐</div>
+        <div class="block-title">Mobilidade</div>
+        <div class="block-tag">2 ex</div>
+      </div>
+      <div class="exercises">
+        <a class="exercise" href="https://www.youtube.com/shorts/QRD_bkRNs4M" target="_blank" rel="noopener">
+          <div class="exercise-top">
+            <div class="exercise-num">01</div>
+            <div class="exercise-name">Lumbar Extensions <span class="arrow">↗</span></div>
+          </div>
+          <div class="exercise-reps">2 × 12–15 reps</div>
+        </a>
+        <a class="exercise" href="https://youtube.com/shorts/qfIGxVU3vCA?feature=share" target="_blank" rel="noopener">
+          <div class="exercise-top">
+            <div class="exercise-num">02</div>
+            <div class="exercise-name">Single Leg Air Plane <span class="arrow">↗</span></div>
+          </div>
+          <div class="exercise-reps">2 × 6–8 / lado</div>
+        </a>
+      </div>
+    </div>
+
+    <div class="block str">
+      <div class="block-header">
+        <div class="block-icon str">▲</div>
+        <div class="block-title">Strong Base</div>
+        <div class="block-tag">4 ex</div>
+      </div>
+      <div class="exercises">
+        <a class="exercise" href="https://youtube.com/shorts/MDG9zTm5fW4?feature=share" target="_blank" rel="noopener">
+          <div class="exercise-top">
+            <div class="exercise-num">01</div>
+            <div class="exercise-name">Star Plank <span class="arrow">↗</span></div>
+          </div>
+          <div class="exercise-reps">3 × 20–25 seg</div>
+        </a>
+        <a class="exercise" href="https://youtube.com/shorts/eI-RnBfjZnQ?feature=share" target="_blank" rel="noopener">
+          <div class="exercise-top">
+            <div class="exercise-num">02</div>
+            <div class="exercise-name">Banded Pull Through <span class="arrow">↗</span></div>
+          </div>
+          <div class="exercise-reps">3 × 12–15</div>
+        </a>
+        <a class="exercise" href="https://youtube.com/shorts/eJoIw7kzYdw" target="_blank" rel="noopener">
+          <div class="exercise-top">
+            <div class="exercise-num">03</div>
+            <div class="exercise-name">Heel Taps <span class="arrow">↗</span></div>
+          </div>
+          <div class="exercise-reps">3 × 32–40 reps</div>
+        </a>
+        <a class="exercise" href="https://youtube.com/shorts/ZKTYDzvN8-A?feature=share" target="_blank" rel="noopener">
+          <div class="exercise-top">
+            <div class="exercise-num">04</div>
+            <div class="exercise-name">Russian Step Ups <span class="arrow">↗</span></div>
+          </div>
+          <div class="exercise-note">2" pausa na posição final · usar carga se possível</div>
+          <div class="exercise-reps">3 × 8–10 / lado</div>
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <!-- QUINTA -->
+  <section class="day" id="qui">
+    <div class="day-header">
+      <div class="day-number">04</div>
+      <div class="day-title-block">
+        <div class="day-focus">Dia 04</div>
+        <h2 class="day-name">Quinta</h2>
+        <div class="day-recommended"><strong>Anti hiper + cintura escapular</strong>Snatch, OHS, jerk, ginásticos suspensos e em parada de mão.</div>
+      </div>
+    </div>
+
+    <div class="block">
+      <div class="block-header">
+        <div class="block-icon mob">◐</div>
+        <div class="block-title">Mobilidade</div>
+        <div class="block-tag">2 ex</div>
+      </div>
+      <div class="exercises">
+        <a class="exercise" href="https://www.youtube.com/watch?v=SkIFVUaWq2o" target="_blank" rel="noopener">
+          <div class="exercise-top">
+            <div class="exercise-num">01</div>
+            <div class="exercise-name">Scapula Push Ups <span class="arrow">↗</span></div>
+          </div>
+          <div class="exercise-reps">2 × 12–15 reps</div>
+        </a>
+        <a class="exercise" href="https://youtube.com/shorts/npIMPan80qk?feature=share" target="_blank" rel="noopener">
+          <div class="exercise-top">
+            <div class="exercise-num">02</div>
+            <div class="exercise-name">PVC OverHead Good Morning <span class="arrow">↗</span></div>
+          </div>
+          <div class="exercise-reps">2 × 8–10 reps</div>
+        </a>
+      </div>
+    </div>
+
+    <div class="block str">
+      <div class="block-header">
+        <div class="block-icon str">▲</div>
+        <div class="block-title">Strong Base</div>
+        <div class="block-tag">4 ex</div>
+      </div>
+      <div class="exercises">
+        <a class="exercise" href="https://youtube.com/shorts/HjV5dchW7K8?feature=share" target="_blank" rel="noopener">
+          <div class="exercise-top">
+            <div class="exercise-num">01</div>
+            <div class="exercise-name">Single Leg Extended Reverse Bridge <span class="arrow">↗</span></div>
+          </div>
+          <div class="exercise-reps">3 × 15–20" / lado</div>
+        </a>
+        <a class="exercise" href="https://youtube.com/shorts/ds_RuJTpc0M?feature=share" target="_blank" rel="noopener">
+          <div class="exercise-top">
+            <div class="exercise-num">02</div>
+            <div class="exercise-name">Banded Shoulder Front Raise <span class="arrow">↗</span></div>
+          </div>
+          <div class="exercise-reps">3 × 12–15 reps</div>
+        </a>
+        <a class="exercise" href="https://youtube.com/shorts/H1qL_76Kxvw?si=6YkuEmxijbk-yPWt" target="_blank" rel="noopener">
+          <div class="exercise-top">
+            <div class="exercise-num">03</div>
+            <div class="exercise-name">Supported Plank with DB Row <span class="arrow">↗</span></div>
+          </div>
+          <div class="exercise-reps">3 × 8–10 / lado</div>
+        </a>
+        <a class="exercise" href="https://youtube.com/shorts/2TWbiDVOrM4?feature=share" target="_blank" rel="noopener">
+          <div class="exercise-top">
+            <div class="exercise-num">04</div>
+            <div class="exercise-name">Incline DB Y's <span class="arrow">↗</span></div>
+          </div>
+          <div class="exercise-reps">3 × 8–10 reps</div>
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <!-- SEXTA -->
+  <section class="day" id="sex">
+    <div class="day-header">
+      <div class="day-number">05</div>
+      <div class="day-title-block">
+        <div class="day-focus">Dia 05</div>
+        <h2 class="day-name">Sexta</h2>
+        <div class="day-recommended"><strong>Anti hiper/lateral + joelho</strong>Agachamentos, lunges e saltos.</div>
+      </div>
+    </div>
+
+    <div class="block">
+      <div class="block-header">
+        <div class="block-icon mob">◐</div>
+        <div class="block-title">Mobilidade</div>
+        <div class="block-tag">2 ex</div>
+      </div>
+      <div class="exercises">
+        <a class="exercise" href="https://youtube.com/shorts/xTCY5VuRKBc?feature=share" target="_blank" rel="noopener">
+          <div class="exercise-top">
+            <div class="exercise-num">01</div>
+            <div class="exercise-name">Donkey Kicks <span class="arrow">↗</span></div>
+          </div>
+          <div class="exercise-reps">2 × 12–15 / lado</div>
+        </a>
+        <a class="exercise" href="https://youtube.com/shorts/ZkjEs6c9_3I?feature=share" target="_blank" rel="noopener">
+          <div class="exercise-top">
+            <div class="exercise-num">02</div>
+            <div class="exercise-name">Hip 90/90 Rotations <span class="arrow">↗</span></div>
+          </div>
+          <div class="exercise-reps">2 × 10–12 / lado</div>
+        </a>
+      </div>
+    </div>
+
+    <div class="block str">
+      <div class="block-header">
+        <div class="block-icon str">▲</div>
+        <div class="block-title">Strong Base</div>
+        <div class="block-tag">4 ex</div>
+      </div>
+      <div class="exercises">
+        <a class="exercise" href="https://youtube.com/shorts/YcRvERclx-A?feature=share" target="_blank" rel="noopener">
+          <div class="exercise-top">
+            <div class="exercise-num">01</div>
+            <div class="exercise-name">Mountain Climb <span class="arrow">↗</span></div>
+          </div>
+          <div class="exercise-reps">3 × 14–18 (7–9/lado)</div>
+        </a>
+        <a class="exercise" href="https://youtube.com/shorts/lCU_xiS4jJM?feature=share" target="_blank" rel="noopener">
+          <div class="exercise-top">
+            <div class="exercise-num">02</div>
+            <div class="exercise-name">Banded Leg Extensions <span class="arrow">↗</span></div>
+          </div>
+          <div class="exercise-note">10" isometria após a rep final</div>
+          <div class="exercise-reps">3 × 12–15 reps</div>
+        </a>
+        <a class="exercise" href="https://youtube.com/shorts/2NFuhl1OpV8?feature=share" target="_blank" rel="noopener">
+          <div class="exercise-top">
+            <div class="exercise-num">03</div>
+            <div class="exercise-name">Sitting Crunch <span class="arrow">↗</span></div>
+          </div>
+          <div class="exercise-reps">3 × 12–15 reps</div>
+        </a>
+        <a class="exercise" href="https://youtube.com/shorts/z1-_KXD62T4?feature=share" target="_blank" rel="noopener">
+          <div class="exercise-top">
+            <div class="exercise-num">04</div>
+            <div class="exercise-name">Forward Drop Lunge to Stick <span class="arrow">↗</span></div>
+          </div>
+          <div class="exercise-reps">3 × 6–8 / lado</div>
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <!-- SÁBADO -->
+  <section class="day empty" id="sab">
+    <div class="day-header">
+      <div class="day-number">06</div>
+      <div class="day-title-block">
+        <div class="day-focus">Dia 06 · Recuperação</div>
+        <h2 class="day-name">Sábado</h2>
+        <div class="day-recommended"><strong>Recuperação Strong Base</strong>Descanso ativo e protocolos de recuperação.</div>
+      </div>
+    </div>
+    <div class="empty-card">
+      <span class="sym">⌃</span>
+      Sem exercícios estruturados. Mobilidade leve, caminhada ou descanso completo.
+    </div>
+  </section>
+
+  <!-- DOMINGO -->
+  <section class="day empty" id="dom">
+    <div class="day-header">
+      <div class="day-number">07</div>
+      <div class="day-title-block">
+        <div class="day-focus">Dia 07 · Coach AI</div>
+        <h2 class="day-name">Domingo</h2>
+        <div class="day-recommended"><strong>Coach AI</strong>Sessão personalizada conforme demanda e fadiga acumulada.</div>
+      </div>
+    </div>
+    <div class="empty-card">
+      <span class="sym">✦</span>
+      Conteúdo a ser definido pelo Coach AI conforme a semana.
+    </div>
+  </section>
+
+  <!-- FOOTER -->
+  <footer>
+    <div class="mark">— FIM DA SEMANA —</div>
+    <div class="tag">Treine com intenção</div>
+  </footer>
+
+</div>
+
+<a href="#" class="back-top" id="backTop" aria-label="Voltar ao topo">↑</a>
+
+<script>
+  // Back to top button
+  const backTop = document.getElementById('backTop');
+  window.addEventListener('scroll', () => {
+    if (window.scrollY > 600) {
+      backTop.classList.add('visible');
+    } else {
+      backTop.classList.remove('visible');
+    }
+  }, {passive: true});
+
+  backTop.addEventListener('click', (e) => {
+    e.preventDefault();
+    window.scrollTo({top: 0, behavior: 'smooth'});
+  });
+</script>
+
+</body>
+</html>
